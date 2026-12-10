@@ -1,0 +1,33 @@
+import { json, emailValido, normEmail, brevoAlta, contar } from '../_lib.js';
+
+export async function onRequestPost({ request, env, waitUntil }) {
+  let d;
+  try { d = await request.json(); } catch { return json({ ok: false, error: 'datos' }, 400); }
+  // Trampa anti-bots: campo oculto relleno o envío demasiado rápido
+  if (d.web || (d.t && Number(d.t) < 2500)) return json({ ok: true, descarga: null });
+
+  const email = normEmail(d.email);
+  const nombre = String(d.nombre || '').trim().slice(0, 80);
+  if (!emailValido(email)) return json({ ok: false, error: 'email' }, 400);
+  if (!d.consent) return json({ ok: false, error: 'consent' }, 400);
+
+  const l = await env.DB.prepare('SELECT slug, grupo, descarga_url, idioma, activa FROM landings WHERE slug=?').bind(String(d.slug || '')).first();
+  if (!l || !l.activa) return json({ ok: false, error: 'landing' }, 404);
+
+  const consentimiento = `${new Date().toISOString()} · landing ${l.slug} · casilla marcada`;
+  await env.DB.batch([
+    env.DB.prepare(`INSERT INTO contactos(email,nombre,origen,consentimiento,idioma) VALUES(?,?,?,?,?)
+      ON CONFLICT(email) DO UPDATE SET nombre=COALESCE(NULLIF(excluded.nombre,''),contactos.nombre), estado='activo', baja=NULL, consentimiento=excluded.consentimiento`)
+      .bind(email, nombre, l.slug, consentimiento, l.idioma || 'es'),
+    env.DB.prepare('INSERT OR IGNORE INTO contacto_grupos(email,grupo,landing) VALUES(?,?,?)').bind(email, l.grupo, l.slug),
+  ]);
+
+  // Brevo y estadísticas en segundo plano: la persona recibe su PDF al instante
+  waitUntil((async () => {
+    try { await contar(env.DB, l.slug, 'altas'); } catch {}
+    try { await brevoAlta(env.DB, email, nombre, [l.grupo]); }
+    catch (e) { await env.DB.prepare("INSERT INTO ajustes(clave,valor) VALUES('brevo_ultimo_error',?) ON CONFLICT(clave) DO UPDATE SET valor=excluded.valor").bind(new Date().toISOString() + ' ' + String(e.message).slice(0, 400)).run(); }
+  })());
+
+  return json({ ok: true, descarga: l.descarga_url });
+}

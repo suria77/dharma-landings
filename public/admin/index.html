@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panel · Contactos Dharma Eterno</title><meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--ac:#7e22c5;--oro:#b8892f;--t:#2a2230;--s:#5f5566;--b:#e8dcc6;--f:#faf6ef;--p:#fffdf9}
+body{font-family:Lato,system-ui,sans-serif;font-size:17px;line-height:1.55;color:var(--t);background:var(--f);background-image:radial-gradient(circle at 0 0,#f5e7cb 0,transparent 40%),radial-gradient(circle at 100% 10%,#efe2f7 0,transparent 35%);min-height:100vh}
+h1,h2,h3{font-family:'Cormorant Garamond',Georgia,serif;color:#2b1838;line-height:1.2}
+h1{font-size:34px}h2{font-size:28px;margin-bottom:14px}h3{font-size:22px;margin:18px 0 8px}
+a{color:var(--ac)}
+.cab{display:flex;align-items:center;gap:14px;padding:16px 22px;background:rgba(255,253,249,.85);backdrop-filter:blur(8px);border-bottom:1px solid var(--b);position:sticky;top:0;z-index:5;flex-wrap:wrap}
+.cab img{width:46px}.cab h1{font-size:26px;flex:1}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav button{font:inherit;font-weight:700;border:1px solid var(--b);background:#fff;color:var(--s);padding:9px 16px;border-radius:99px;cursor:pointer}
+nav button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+main{max-width:1150px;margin:0 auto;padding:26px 18px 60px}
+.card{background:var(--p);border:1px solid var(--b);border-radius:20px;padding:22px;margin-bottom:20px;box-shadow:0 16px 40px -32px rgba(60,30,80,.5)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:20px}
+.kpi{background:var(--p);border:1px solid var(--b);border-radius:18px;padding:18px}
+.kpi b{display:block;font-family:'Cormorant Garamond',serif;font-size:42px;color:#2b1838;line-height:1}
+.kpi span{color:var(--s);font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th{text-align:left;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--s);padding:10px 8px;border-bottom:2px solid var(--b)}
+td{padding:11px 8px;border-bottom:1px solid #f0e6d4;vertical-align:top}
+.tabla{overflow-x:auto}
+.chip{display:inline-block;background:#f3e8fb;color:#5b1990;border-radius:99px;padding:2px 10px;font-size:13.5px;margin:2px 4px 2px 0;font-weight:700}
+.chip.oro{background:#f7ecd6;color:#7a5a17}.chip.gris{background:#eee;color:#666}.chip.verde{background:#e5f6ea;color:#1d6b35}.chip.rojo{background:#fde8e8;color:#9b1c1c}
+.fila{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+input,select,textarea{font:inherit;font-size:17px;padding:11px 13px;border:2px solid #e3d6c0;border-radius:12px;background:#fff;color:var(--t);width:100%}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ac)}
+.fila input,.fila select{width:auto;flex:1;min-width:180px}
+textarea{min-height:110px;resize:vertical}
+label.c{display:block;margin-bottom:14px}label.c>span{display:block;font-weight:700;font-size:15px;margin-bottom:5px}
+label.c small{display:block;color:var(--s);font-size:14px;margin-top:4px}
+.dos{display:grid;gap:0 18px}@media(min-width:760px){.dos{grid-template-columns:1fr 1fr}}
+.btn{font:inherit;font-weight:700;border:0;border-radius:12px;padding:11px 18px;cursor:pointer;background:var(--ac);color:#fff;text-decoration:none;display:inline-block}
+.btn.sec{background:#fff;color:var(--ac);border:2px solid var(--ac)}
+.btn.peq{padding:6px 12px;font-size:15px}
+.btn.rojo{background:#b42323}
+.btn.oro{background:linear-gradient(135deg,var(--oro),#8a6420)}
+.aviso{background:#fff7e0;border:1px solid #edd38a;border-radius:14px;padding:14px 16px;margin-bottom:16px;color:#5c4300}
+.ok{background:#e9f7ee;border-color:#a8dcb7;color:#1d5a30}
+.login{max-width:430px;margin:9vh auto;text-align:center}.login img{width:90px;margin:0 auto 10px}
+.login input{margin:10px 0}
+.lista-l{display:grid;gap:14px}
+.l-item{display:flex;gap:16px;align-items:center;background:#fff;border:1px solid var(--b);border-radius:16px;padding:12px}
+.l-item img{width:78px;height:78px;object-fit:cover;border-radius:12px;background:#f3eadb;flex:none}
+.l-item .info{flex:1;min-width:0}.l-item h3{margin:0;font-size:22px}
+.l-item .acc{display:flex;gap:8px;flex-wrap:wrap}
+.muted{color:var(--s);font-size:15px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#2b1838;color:#fff;padding:12px 20px;border-radius:12px;font-weight:700;display:none;z-index:20;max-width:90vw}
+.oculto{display:none!important}
+.pag{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:14px}
+dialog{border:0;border-radius:20px;padding:0;max-width:760px;width:94vw;box-shadow:0 30px 80px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(40,20,50,.45)}
+.dlg{padding:24px;max-height:86vh;overflow:auto;background:var(--p)}
+.barra{display:flex;gap:10px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
+</style></head>
+<body>
+<div id="vLogin" class="login oculto"><div class="card">
+  <img src="https://storage.mlcdn.com/account_image/13066/VjBNIc3mQATXnF81epfoBBEthIdqyD5W842S2KUt.png" alt="">
+  <h1>Panel de contactos</h1>
+  <div id="primera" class="oculto"><p class="muted">Primera vez: escribe el código de instalación y elige tu contraseña.</p>
+    <input id="codigo" placeholder="Código de instalación" autocomplete="off"></div>
+  <input id="pass" type="password" placeholder="Contraseña" autocomplete="current-password">
+  <button class="btn" style="width:100%" id="bEntrar">Entrar</button>
+  <p id="eLogin" class="muted" style="color:#9b1c1c;margin-top:10px"></p>
+</div></div>
+
+<div id="vApp" class="oculto">
+<header class="cab"><img src="https://storage.mlcdn.com/account_image/13066/VjBNIc3mQATXnF81epfoBBEthIdqyD5W842S2KUt.png" alt=""><h1>Contactos Dharma Eterno</h1>
+<nav><button data-t="resumen" class="on">Resumen</button><button data-t="contactos">Contactos</button><button data-t="landings">Landings</button><button data-t="importar">Importar</button><button data-t="ajustes">Ajustes</button></nav></header>
+<main>
+<section id="t-resumen"></section>
+
+<section id="t-contactos" class="oculto"><div class="card">
+  <div class="fila"><input id="cBuscar" placeholder="Buscar por email o nombre"><select id="cGrupo"><option value="">Todos los grupos</option></select>
+    <select id="cEstado"><option value="">Todos</option><option value="activo">Activos</option><option value="baja">Bajas</option></select></div>
+  <div class="fila"><button class="btn sec" id="cNuevo">+ Añadir contacto</button><a class="btn oro" id="cExport" href="#">⬇ Descargar CSV</a><span class="muted" id="cTotal"></span></div>
+  <div class="tabla"><table><thead><tr><th>Email</th><th>Nombre</th><th>Grupos</th><th>Alta</th><th></th></tr></thead><tbody id="cFilas"></tbody></table></div>
+  <div class="pag"><button class="btn sec peq" id="cAnt">← Anterior</button><span id="cPag" class="muted"></span><button class="btn sec peq" id="cSig">Siguiente →</button></div>
+</div></section>
+
+<section id="t-landings" class="oculto"><div class="card">
+  <div class="fila" style="justify-content:space-between"><h2 style="margin:0">Tus landings</h2><button class="btn" id="lNueva">+ Nueva landing</button></div>
+  <p class="muted" style="margin-bottom:14px">Cada landing guarda a quien se apunta en su grupo y le muestra al momento el botón para descargar el PDF. Las que están en borrador solo se ven con «Vista previa».</p>
+  <div class="lista-l" id="lLista"></div>
+</div></section>
+
+<section id="t-importar" class="oculto"><div class="card">
+  <h2>Importar contactos</h2>
+  <p class="muted" style="margin-bottom:14px">Sirve para traer la lista de MailerLite (Suscriptores → Exportar → CSV) o cualquier otro CSV. Reconoce solo las columnas de email, nombre y grupos.</p>
+  <label class="c"><span>Archivo CSV</span><input type="file" id="iArchivo" accept=".csv,text/csv"></label>
+  <label class="c"><span>Añadir además a este grupo (opcional)</span><input id="iGrupo" placeholder="Ej.: NEWSLETTER GENERAL" list="dlGrupos"></label>
+  <label class="c"><span>Origen</span><input id="iOrigen" value="MailerLite"></label>
+  <p id="iPrevia" class="muted"></p>
+  <button class="btn" id="iBoton" disabled>Importar</button>
+</div></section>
+
+<section id="t-ajustes" class="oculto">
+  <div class="card"><h2>Brevo (envío de correos)</h2>
+    <div id="aBrevoEstado" class="aviso"></div>
+    <label class="c"><span>Clave API de Brevo</span><input id="aKey" placeholder="xkeysib-…"><small>En Brevo: menú de tu cuenta → SMTP y API → Claves API → Generar. Pégala aquí. Las listas (una por grupo) se crean solas en la carpeta «Dharma Eterno».</small></label>
+    <div class="fila"><button class="btn" id="aGuardar">Guardar y comprobar</button><button class="btn oro" id="aSync">Enviar todos los contactos a Brevo</button><button class="btn sec" id="aQuitar">Quitar clave</button></div>
+    <h3>Bajas desde Brevo</h3>
+    <p class="muted">Para que, si alguien se da de baja desde un correo de Brevo, también quede de baja aquí: Brevo → Transaccional/Marketing → Webhooks → Añadir webhook de marketing, marca «Baja» y pega esta URL:</p>
+    <input id="aWebhook" readonly onclick="this.select()">
+  </div>
+  <div class="card"><h2>Contraseña del panel</h2><div class="fila"><input id="aPass" type="password" placeholder="Nueva contraseña (mín. 8)"><button class="btn sec" id="aPassB">Cambiar</button></div>
+  <button class="btn sec" id="aSalir">Cerrar sesión</button></div>
+</section>
+</main></div>
+
+<dialog id="dContacto"><div class="dlg"><h2>Contacto</h2>
+  <label class="c"><span>Email</span><input id="dcEmail" type="email"></label>
+  <label class="c"><span>Nombre</span><input id="dcNombre"></label>
+  <label class="c"><span>Grupos (separados por comas)</span><input id="dcGrupos" list="dlGrupos"></label>
+  <label class="c"><span>Estado</span><select id="dcEstado"><option value="activo">Activo</option><option value="baja">Baja</option></select></label>
+  <p id="dcInfo" class="muted"></p>
+  <div class="barra"><button class="btn rojo oculto" id="dcBorrar">Borrar del todo</button><button class="btn sec" onclick="this.closest('dialog').close()">Cancelar</button><button class="btn" id="dcGuardar">Guardar</button></div>
+</div></dialog>
+
+<dialog id="dLanding"><div class="dlg"><h2 id="dlTit">Landing</h2>
+  <div class="dos">
+    <label class="c"><span>Título *</span><input id="f_titulo"></label>
+    <label class="c"><span>Dirección *</span><input id="f_slug" placeholder="pdf-rumi"><small id="f_url"></small></label>
+    <label class="c"><span>Etiqueta superior</span><input id="f_antetitulo" placeholder="PDF gratuito"></label>
+    <label class="c"><span>Subtítulo</span><input id="f_subtitulo"></label>
+  </div>
+  <label class="c"><span>Texto (deja una línea en blanco entre párrafos)</span><textarea id="f_texto"></textarea></label>
+  <label class="c"><span>Puntos destacados (uno por línea)</span><textarea id="f_puntos"></textarea></label>
+  <div class="dos">
+    <label class="c"><span>Imagen (enlace)</span><input id="f_imagen_url" placeholder="https://…"><small>Puedes usar un enlace de imagen directo (no de Drive).</small></label>
+    <label class="c"><span>Enlace de descarga (Google Drive) *</span><input id="f_descarga_url" placeholder="https://drive.google.com/…"><small>En Drive: Compartir → «Cualquier persona con el enlace».</small></label>
+    <label class="c"><span>Grupo donde se guardan *</span><input id="f_grupo" list="dlGrupos"></label>
+    <label class="c"><span>Texto del botón</span><input id="f_boton" placeholder="Quiero mi PDF gratis"></label>
+    <label class="c"><span>Título de agradecimiento</span><input id="f_gracias_titulo"></label>
+    <label class="c"><span>Texto de agradecimiento</span><input id="f_gracias_texto"></label>
+    <label class="c"><span>Botón extra tras la descarga (texto)</span><input id="f_cta2_texto" placeholder="Prueba Oráculos del Dharma"></label>
+    <label class="c"><span>Botón extra (enlace)</span><input id="f_cta2_url" placeholder="https://…"></label>
+    <label class="c"><span>Idioma</span><select id="f_idioma"><option value="es">Español</option><option value="en">Inglés</option></select></label>
+    <label class="c"><span>Color principal</span><input id="f_color" type="color" value="#7e22c5" style="height:50px;padding:4px"></label>
+  </div>
+  <label class="c" style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="f_activa" style="width:24px;height:24px"><span style="margin:0">Publicada (visible para todo el mundo)</span></label>
+  <p id="dlErr" style="color:#9b1c1c"></p>
+  <div class="barra"><button class="btn rojo oculto" id="dlBorrar">Borrar</button><button class="btn sec" onclick="this.closest('dialog').close()">Cancelar</button><button class="btn" id="dlGuardar">Guardar</button></div>
+</div></dialog>
+<datalist id="dlGrupos"></datalist>
+<div id="toast"></div>
+<script src="/admin/panel.js"></script>
+</body></html>
