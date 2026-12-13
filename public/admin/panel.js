@@ -25,7 +25,9 @@ function mostrarLogin() {
   $('#primera').classList.toggle('oculto', configurado);
   $('#bEntrar').textContent = configurado ? 'Entrar' : 'Crear contraseña y entrar';
 }
-$('#bEntrar').onclick = async () => {
+$('#bVer').onclick = () => { const p = $('#pass'); const oculto = p.style.webkitTextSecurity !== 'none'; p.style.webkitTextSecurity = oculto ? 'none' : 'disc'; $('#bVer').textContent = oculto ? 'Ocultar' : 'Ver'; };
+$('#fLogin').onsubmit = async (ev) => {
+  ev.preventDefault();
   $('#eLogin').textContent = '';
   try {
     if (configurado) await api('entrar', { method: 'POST', body: { password: $('#pass').value } });
@@ -33,7 +35,6 @@ $('#bEntrar').onclick = async () => {
     entrarApp();
   } catch (e) { $('#eLogin').textContent = e.message; }
 };
-$('#pass').onkeydown = (e) => e.key === 'Enter' && $('#bEntrar').click();
 
 function entrarApp() {
   $('#vLogin').classList.add('oculto'); $('#vApp').classList.remove('oculto');

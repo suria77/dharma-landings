@@ -61,10 +61,15 @@ dialog::backdrop{background:rgba(40,20,50,.45)}
 <div id="vLogin" class="login oculto"><div class="card">
   <img src="https://storage.mlcdn.com/account_image/13066/VjBNIc3mQATXnF81epfoBBEthIdqyD5W842S2KUt.png" alt="">
   <h1>Panel de contactos</h1>
-  <div id="primera" class="oculto"><p class="muted">Primera vez: escribe el código de instalación y elige tu contraseña.</p>
-    <input id="codigo" placeholder="Código de instalación" autocomplete="off"></div>
-  <input id="pass" type="password" placeholder="Contraseña" autocomplete="current-password">
-  <button class="btn" style="width:100%" id="bEntrar">Entrar</button>
+  <form id="fLogin" autocomplete="on" style="margin:0">
+  <div id="primera" class="oculto"><p class="muted">Primera vez: escribe el código de instalación y elige tu contraseña (mínimo 8 letras o números).</p>
+    <input id="codigo" type="text" name="codigo" placeholder="Código de instalación" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="next"></div>
+  <div style="position:relative">
+    <input id="pass" type="text" name="password" placeholder="Contraseña" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" style="padding-right:84px;-webkit-text-security:disc">
+    <button type="button" id="bVer" class="btn sec peq" style="position:absolute;right:8px;top:18px">Ver</button>
+  </div>
+  <button type="submit" class="btn" style="width:100%" id="bEntrar">Entrar</button>
+  </form>
   <p id="eLogin" class="muted" style="color:#9b1c1c;margin-top:10px"></p>
 </div></div>
 
