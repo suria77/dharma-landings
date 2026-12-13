@@ -48,7 +48,7 @@ html{scroll-behavior:smooth}
 /* ---------- Portada ---------- */
 .portada{max-width:1040px;margin:0 auto;padding:40px 20px}
 .portada-cab{text-align:center;margin-bottom:34px}
-.portada-cab img{width:96px;margin:0 auto 12px}
+.portada-cab img{width:230px;max-width:80%;margin:0 auto 12px}
 .portada-cab h1{font-size:clamp(38px,6vw,54px)}
 .portada-cab p{color:var(--suave);max-width:600px;margin:10px auto 0}
 .rejilla{display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
@@ -70,7 +70,7 @@ html{scroll-behavior:smooth}
 
 /* ---------- Pie ---------- */
 .pie{text-align:center;padding:30px 20px 40px;color:var(--suave);font-size:15px}
-.pie-logo{width:70px;margin:0 auto 8px;opacity:.95}
+.pie-logo{width:150px;margin:0 auto 8px;opacity:.95}
 .pie a{color:var(--suave)}
 
 .aviso-final{max-width:640px;margin:10px auto 0;padding:22px 20px;text-align:center;border-top:1px solid var(--oro-claro);color:var(--suave);font-size:17px}

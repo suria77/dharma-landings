@@ -1,5 +1,5 @@
 // Utilidades compartidas: HTML, seguridad, sesiones, Brevo
-export const LOGO = 'https://storage.mlcdn.com/account_image/13066/VjBNIc3mQATXnF81epfoBBEthIdqyD5W842S2KUt.png';
+export const LOGO = '/img/logo-dharma-eterno.png';
 export const MARCA = 'Dharma Eterno';
 export const CONTACTO = 'dharmaeterno@dharmaeterno.com';
 
