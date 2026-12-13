@@ -1,4 +1,4 @@
-import { json, emailValido, normEmail, brevoAlta, contar } from '../_lib.js';
+import { json, emailValido, normEmail, senderAlta, contar } from '../_lib.js';
 
 export async function onRequestPost({ request, env, waitUntil }) {
   let d;
@@ -22,11 +22,11 @@ export async function onRequestPost({ request, env, waitUntil }) {
     env.DB.prepare('INSERT OR IGNORE INTO contacto_grupos(email,grupo,landing) VALUES(?,?,?)').bind(email, l.grupo, l.slug),
   ]);
 
-  // Brevo y estadísticas en segundo plano: la persona recibe su PDF al instante
+  // Sender y estadísticas en segundo plano: la persona recibe su PDF al instante
   waitUntil((async () => {
     try { await contar(env.DB, l.slug, 'altas'); } catch {}
-    try { await brevoAlta(env.DB, email, nombre, [l.grupo]); }
-    catch (e) { await env.DB.prepare("INSERT INTO ajustes(clave,valor) VALUES('brevo_ultimo_error',?) ON CONFLICT(clave) DO UPDATE SET valor=excluded.valor").bind(new Date().toISOString() + ' ' + String(e.message).slice(0, 400)).run(); }
+    try { await senderAlta(env.DB, email, nombre, [l.grupo]); }
+    catch (e) { await env.DB.prepare("INSERT INTO ajustes(clave,valor) VALUES('sender_ultimo_error',?) ON CONFLICT(clave) DO UPDATE SET valor=excluded.valor").bind(new Date().toISOString() + ' ' + String(e.message).slice(0, 400)).run(); }
   })());
 
   return json({ ok: true, descarga: l.descarga_url });

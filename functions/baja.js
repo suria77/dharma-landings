@@ -1,4 +1,4 @@
-import { html, pagina, esc, normEmail, tokenBaja, brevoBaja } from './_lib.js';
+import { html, pagina, esc, normEmail, tokenBaja, senderBaja } from './_lib.js';
 
 const caja = (titulo, texto, extra = '') => pagina({
   titulo, noindex: true,
@@ -18,6 +18,6 @@ export async function onRequestPost({ request, env }) {
   const e = normEmail(f.get('e')), t = String(f.get('t') || '');
   if (!e || t !== await tokenBaja(env.DB, e)) return html(caja('Enlace no válido', 'Escríbenos y te damos de baja a mano.'), 400);
   await env.DB.prepare("UPDATE contactos SET estado='baja', baja=datetime('now') WHERE email=?").bind(e).run();
-  try { await brevoBaja(env.DB, e); } catch {}
+  try { await senderBaja(env.DB, e); } catch {}
   return html(caja('Hecho', 'Ya no recibirás más correos. Gracias por el camino compartido. Om Shanti 🙏'));
 }

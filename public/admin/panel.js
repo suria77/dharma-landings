@@ -72,8 +72,8 @@ async function cargarResumen() {
   const d = await api('resumen');
   const conv = (l) => (l.vistas ? Math.round((l.altas / l.vistas) * 100) + '%' : '—');
   $('#t-resumen').innerHTML = `
-  ${!d.brevo ? '<div class="aviso">Brevo aún no está conectado: los contactos se guardan aquí, pero todavía no pasan a Brevo. Ve a <b>Ajustes</b> para conectarlo.</div>' : ''}
-  ${d.brevo_error ? `<div class="aviso">Último error con Brevo: ${esc(d.brevo_error)}</div>` : ''}
+  ${!d.sender ? '<div class="aviso">Sender aún no está conectado: los contactos se guardan aquí, pero todavía no pasan a Sender. Ve a <b>Ajustes</b> para conectarlo.</div>' : ''}
+  ${d.sender_error ? `<div class="aviso">Último error con Sender: ${esc(d.sender_error)}</div>` : ''}
   <div class="kpis">
     <div class="kpi"><b>${d.activos || 0}</b><span>contactos activos</span></div>
     <div class="kpi"><b>${d.semana || 0}</b><span>nuevos esta semana</span></div>
@@ -214,23 +214,40 @@ $('#iBoton').onclick = async () => {
 // ---------- Ajustes ----------
 async function cargarAjustes() {
   const a = await api('ajustes');
-  $('#aBrevoEstado').className = 'aviso' + (a.brevo_key ? ' ok' : '');
-  $('#aBrevoEstado').innerHTML = a.brevo_key ? `Brevo conectado (clave ${esc(a.brevo_key)}).${a.brevo_error ? '<br>Último error: ' + esc(a.brevo_error) : ''}` : 'Brevo no está conectado todavía.';
+  $('#aSenderEstado').className = 'aviso' + (a.sender_key ? ' ok' : '');
+  $('#aSenderEstado').innerHTML = a.sender_key ? 'Sender conectado (clave ' + esc(a.sender_key) + ').' + (a.sender_error ? '<br>Último error: ' + esc(a.sender_error) : '') : 'Sender no está conectado todavía.';
   $('#aWebhook').value = a.webhook;
+  $('#aPend').textContent = a.sender_key ? ('Pendientes de subir: ' + a.pendientes + (a.con_error ? ' · con error: ' + a.con_error : '')) : '';
+  $('#aFirmaB').textContent = a.firma ? 'Cambiar clave de firma (ya guardada)' : 'Guardar clave de firma';
 }
 $('#aGuardar').onclick = async () => {
-  try { const r = await api('ajustes', { method: 'POST', body: { brevo_key: $('#aKey').value } }); toast('Brevo conectado: ' + (r.cuenta || '')); $('#aKey').value = ''; cargarAjustes(); }
+  try { await api('ajustes', { method: 'POST', body: { sender_key: $('#aKey').value } }); toast('Sender conectado'); $('#aKey').value = ''; cargarAjustes(); }
   catch (e) { toast(e.message); }
 };
-$('#aQuitar').onclick = async () => { if (confirm('¿Desconectar Brevo?')) { await api('ajustes', { method: 'POST', body: { brevo_key: '' } }); cargarAjustes(); } };
-$('#aSync').onclick = async () => {
-  if (!confirm('Se enviarán a Brevo todos los contactos activos, cada uno a la lista de su grupo. ¿Seguimos?')) return;
+$('#aQuitar').onclick = async () => { if (confirm('¿Desconectar Sender?')) { await api('ajustes', { method: 'POST', body: { sender_key: '' } }); cargarAjustes(); } };
+$('#aFirmaB').onclick = async () => { try { await api('ajustes', { method: 'POST', body: { sender_secret: $('#aFirma').value } }); $('#aFirma').value = ''; toast('Guardada'); cargarAjustes(); } catch (e) { toast(e.message); } };
+let subiendo = false;
+async function subirTodo(reintentar) {
+  if (subiendo) return;
+  subiendo = true;
+  let hechos = 0, errores = 0, primera = true;
   try {
-    toast('Enviando a Brevo…');
-    const r = await api('brevo/sincronizar', { method: 'POST', body: {} });
-    alert(r.informe.map((x) => `${x.grupo}: ${x.error ? 'ERROR ' + x.error : x.enviados + ' contactos'}`).join('\n') || 'No había contactos que enviar.');
+    for (let i = 0; i < 200; i++) {
+      const r = await api('sender/sincronizar', { method: 'POST', body: { reintentar: primera && reintentar } });
+      primera = false;
+      hechos += r.hechos; errores += r.errores;
+      $('#aProgreso').textContent = 'Subidos: ' + hechos + ' · pendientes: ' + r.pendientes + (errores ? ' · con error: ' + errores : '') + (r.ultimoError ? ' · ' + r.ultimoError : '');
+      if (r.parar || r.pendientes === 0 || (r.hechos === 0 && r.errores === 0)) break;
+    }
   } catch (e) { toast(e.message); }
+  subiendo = false;
+  cargarAjustes();
+}
+$('#aSync').onclick = () => {
+  if (!confirm('Se subirán a Sender todos los contactos activos, cada uno a su grupo. No se envía ningún correo. ¿Seguimos?')) return;
+  subirTodo(false);
 };
+$('#aReint').onclick = () => subirTodo(true);
 $('#aPassB').onclick = async () => { try { await api('ajustes', { method: 'POST', body: { nueva_password: $('#aPass').value } }); $('#aPass').value = ''; toast('Contraseña cambiada'); } catch (e) { toast(e.message); } };
 $('#aSalir').onclick = async () => { await api('salir', { method: 'POST' }); location.reload(); };
 

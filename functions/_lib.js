@@ -1,4 +1,4 @@
-// Utilidades compartidas: HTML, seguridad, sesiones, Brevo
+// Utilidades compartidas: HTML, seguridad, sesiones, Sender
 export const LOGO = '/img/logo-dharma-eterno.png';
 export const MARCA = 'Dharma Eterno';
 export const CONTACTO = 'dharmaeterno@dharmaeterno.com';
@@ -63,77 +63,98 @@ export async function sesionValida(request, db) {
 export const cookieSesion = (valor, maxAge = 2592000) =>
   `de_admin=${encodeURIComponent(valor)}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${maxAge}`;
 
-// ---------- Brevo ----------
-const BREVO = 'https://api.brevo.com/v3';
-async function brevo(key, path, method = 'GET', body) {
-  const r = await fetch(BREVO + path, {
+// ---------- Sender (envío de correos) ----------
+const SENDER = 'https://api.sender.net/v2';
+async function sender(key, path, method = 'GET', body) {
+  const r = await fetch(SENDER + path, {
     method,
-    headers: { 'api-key': key, accept: 'application/json', 'content-type': 'application/json' },
+    headers: { authorization: 'Bearer ' + key, accept: 'application/json', 'content-type': 'application/json' },
     body: body ? JSON.stringify(body) : undefined,
   });
   const txt = await r.text();
-  let data = null; try { data = txt ? JSON.parse(txt) : null; } catch { data = txt; }
+  let data = null; try { data = txt ? JSON.parse(txt) : null; } catch (e) { data = txt; }
   return { ok: r.ok, status: r.status, data };
 }
-export async function brevoCuenta(key) { return brevo(key, '/account'); }
+export async function senderCuenta(key) { return sender(key, '/groups?page=1'); }
 
-async function brevoCarpeta(db, key) {
-  let id = await ajuste(db, 'brevo_carpeta');
-  if (id) return Number(id);
-  const lista = await brevo(key, '/contacts/folders?limit=50&offset=0');
-  const existente = lista.ok && (lista.data.folders || []).find((f) => f.name === 'Dharma Eterno');
-  if (existente) id = existente.id;
-  else {
-    const c = await brevo(key, '/contacts/folders', 'POST', { name: 'Dharma Eterno' });
-    if (!c.ok) throw new Error('Brevo carpeta: ' + JSON.stringify(c.data));
-    id = c.data.id;
-  }
-  await setAjuste(db, 'brevo_carpeta', String(id));
-  return Number(id);
-}
-export async function brevoLista(db, key, grupo) {
-  const clave = 'brevo_lista:' + grupo;
+// Grupo de Sender con el mismo nombre que el grupo de aquí (se busca o se crea una vez y se recuerda)
+export async function senderGrupo(db, key, grupo) {
+  const clave = 'sender_grupo:' + grupo;
   const id = await ajuste(db, clave);
-  if (id) return Number(id);
-  const carpeta = await brevoCarpeta(db, key);
-  // ¿ya existe una lista con ese nombre?
-  const ls = await brevo(key, `/contacts/folders/${carpeta}/lists?limit=50&offset=0`);
-  let lista = ls.ok && (ls.data.lists || []).find((l) => l.name === grupo);
-  if (!lista) {
-    const c = await brevo(key, '/contacts/lists', 'POST', { name: grupo, folderId: carpeta });
-    if (!c.ok) throw new Error('Brevo lista: ' + JSON.stringify(c.data));
-    lista = c.data;
+  if (id) return id;
+  let pagina = 1, ultima = 1, hallado = null;
+  do {
+    const r = await sender(key, '/groups?page=' + pagina);
+    if (!r.ok) throw new Error('Sender grupos: ' + r.status + ' ' + JSON.stringify(r.data).slice(0, 200));
+    hallado = (r.data.data || []).find((g) => g.title === grupo);
+    ultima = (r.data.meta && r.data.meta.last_page) || 1;
+    pagina++;
+  } while (!hallado && pagina <= ultima);
+  if (!hallado) {
+    const c = await sender(key, '/groups', 'POST', { title: grupo });
+    if (!c.ok) throw new Error('Sender crear grupo: ' + c.status + ' ' + JSON.stringify(c.data).slice(0, 200));
+    hallado = c.data.data;
   }
-  await setAjuste(db, clave, String(lista.id));
-  return Number(lista.id);
+  await setAjuste(db, clave, String(hallado.id));
+  return String(hallado.id);
 }
-export async function brevoAlta(db, email, nombre, grupos) {
-  const key = await ajuste(db, 'brevo_key');
-  if (!key) return { omitido: true };
-  const listIds = [];
-  for (const g of grupos) listIds.push(await brevoLista(db, key, g));
-  const attributes = {};
-  if (nombre) { attributes.FIRSTNAME = nombre; attributes.NOMBRE = nombre; }
-  let r = await brevo(key, '/contacts', 'POST', { email, attributes, listIds, updateEnabled: true });
-  if (!r.ok && r.data && /NOMBRE/.test(JSON.stringify(r.data))) {
-    delete attributes.NOMBRE; // si el atributo NOMBRE no existe en Brevo
-    r = await brevo(key, '/contacts', 'POST', { email, attributes, listIds, updateEnabled: true });
+async function senderEnviar(key, email, nombre, ids, disparar) {
+  const cuerpo = { email, groups: ids, trigger_automation: !!disparar };
+  if (nombre) cuerpo.firstname = nombre;
+  let r = await sender(key, '/subscribers', 'POST', cuerpo);
+  if (!r.ok && r.status !== 429) {
+    // si ya existía, se actualiza en vez de crear
+    const u = { groups: ids, subscriber_status: 'ACTIVE' };
+    if (nombre) u.firstname = nombre;
+    const r2 = await sender(key, '/subscribers/' + encodeURIComponent(email), 'PATCH', u);
+    if (r2.ok) r = r2;
   }
-  if (!r.ok) throw new Error('Brevo alta: ' + JSON.stringify(r.data));
-  await db.prepare("UPDATE contactos SET brevo_sync=datetime('now') WHERE email=?").bind(email).run();
+  return r;
+}
+export async function senderAlta(db, email, nombre, grupos, disparar = true) {
+  const key = await ajuste(db, 'sender_key');
+  if (!key) return { omitido: true };
+  const ids = [];
+  for (const g of grupos) ids.push(await senderGrupo(db, key, g));
+  const r = await senderEnviar(key, email, nombre, ids, disparar);
+  if (!r.ok) throw new Error('Sender alta: ' + r.status + ' ' + JSON.stringify(r.data).slice(0, 300));
+  await db.prepare("UPDATE contactos SET brevo_sync='sender '||datetime('now') WHERE email=?").bind(email).run();
   return { ok: true };
 }
-export async function brevoBaja(db, email) {
-  const key = await ajuste(db, 'brevo_key');
+export async function senderBaja(db, email) {
+  const key = await ajuste(db, 'sender_key');
   if (!key) return;
-  await brevo(key, '/contacts/' + encodeURIComponent(email), 'PUT', { emailBlacklisted: true });
+  await sender(key, '/subscribers/' + encodeURIComponent(email), 'PATCH', { subscriber_status: 'UNSUBSCRIBED' });
 }
-export async function brevoImportar(db, key, grupo, contactos) {
-  const listId = await brevoLista(db, key, grupo);
-  const jsonBody = contactos.map((c) => ({ email: c.email, attributes: c.nombre ? { FIRSTNAME: c.nombre } : {} }));
-  const r = await brevo(key, '/contacts/import', 'POST', { jsonBody, listIds: [listId], updateExistingContacts: true, emptyContactsAttributes: false });
-  if (!r.ok) throw new Error('Brevo import: ' + JSON.stringify(r.data));
-  return r.data;
+// Sube un lote de contactos activos que aún no están en Sender (sin disparar automatizaciones)
+export async function senderLote(db, key, cuantos = 25) {
+  const filas = (await db.prepare(`SELECT c.email, c.nombre, GROUP_CONCAT(g.grupo,'|') grupos
+    FROM contactos c JOIN contacto_grupos g ON g.email=c.email
+    WHERE c.estado='activo' AND COALESCE(c.brevo_sync,'') NOT LIKE 'sender%' AND COALESCE(c.brevo_sync,'')<>'ERR'
+    GROUP BY c.email LIMIT ?`).bind(cuantos).all()).results;
+  let hechos = 0, errores = 0, ultimoError = '', parar = false;
+  for (const f of filas) {
+    if (parar) break;
+    try {
+      const ids = [];
+      for (const g of String(f.grupos).split('|')) ids.push(await senderGrupo(db, key, g));
+      const r = await senderEnviar(key, f.email, f.nombre || '', ids, false);
+      if (r.status === 429) { parar = true; ultimoError = 'Sender pide ir más despacio (429): espera un minuto y vuelve a pulsar'; break; }
+      if (!r.ok) throw new Error(r.status + ' ' + JSON.stringify(r.data).slice(0, 200));
+      await db.prepare("UPDATE contactos SET brevo_sync='sender '||datetime('now') WHERE email=?").bind(f.email).run();
+      hechos++;
+    } catch (e) {
+      errores++; ultimoError = f.email.replace(/^(.).*@/, '$1***@') + ': ' + String(e.message).slice(0, 200);
+      await db.prepare("UPDATE contactos SET brevo_sync='ERR' WHERE email=?").bind(f.email).run();
+    }
+  }
+  const pend = await db.prepare(`SELECT COUNT(*) n FROM contactos WHERE estado='activo' AND COALESCE(brevo_sync,'') NOT LIKE 'sender%' AND COALESCE(brevo_sync,'')<>'ERR'`).first();
+  return { hechos, errores, ultimoError, pendientes: pend.n, parar };
+}
+export async function hmacHex(secret, msg) {
+  const key = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const buf = new Uint8Array(await crypto.subtle.sign('HMAC', key, enc.encode(msg)));
+  return Array.from(buf).map((x) => x.toString(16).padStart(2, '0')).join('');
 }
 
 // ---------- Estadísticas ----------

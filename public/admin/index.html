@@ -104,13 +104,19 @@ dialog::backdrop{background:rgba(40,20,50,.45)}
 </div></section>
 
 <section id="t-ajustes" class="oculto">
-  <div class="card"><h2>Brevo (envío de correos)</h2>
-    <div id="aBrevoEstado" class="aviso"></div>
-    <label class="c"><span>Clave API de Brevo</span><input id="aKey" placeholder="xkeysib-…"><small>En Brevo: menú de tu cuenta → SMTP y API → Claves API → Generar. Pégala aquí. Las listas (una por grupo) se crean solas en la carpeta «Dharma Eterno».</small></label>
-    <div class="fila"><button class="btn" id="aGuardar">Guardar y comprobar</button><button class="btn oro" id="aSync">Enviar todos los contactos a Brevo</button><button class="btn sec" id="aQuitar">Quitar clave</button></div>
-    <h3>Bajas desde Brevo</h3>
-    <p class="muted">Para que, si alguien se da de baja desde un correo de Brevo, también quede de baja aquí: Brevo → Transaccional/Marketing → Webhooks → Añadir webhook de marketing, marca «Baja» y pega esta URL:</p>
+  <div class="card"><h2>Sender (envío de correos)</h2>
+    <div id="aSenderEstado" class="aviso"></div>
+    <label class="c"><span>Clave API de Sender</span><input id="aKey" placeholder="Pega aquí tu clave"><small>En Sender: Settings → API access tokens → Create new token. Pégala aquí y pulsa «Guardar y comprobar». Los grupos de aquí se crean solos en Sender con el mismo nombre.</small></label>
+    <div class="fila"><button class="btn" id="aGuardar">Guardar y comprobar</button><button class="btn sec" id="aQuitar">Quitar clave</button></div>
+    <h3>Subir los contactos a Sender</h3>
+    <p class="muted" id="aPend"></p>
+    <div class="fila"><button class="btn oro" id="aSync">Enviar contactos activos a Sender</button><button class="btn sec" id="aReint">Reintentar los que dieron error</button></div>
+    <p class="muted" id="aProgreso"></p>
+    <h3>Bajas desde Sender</h3>
+    <p class="muted">Para que, si alguien se da de baja desde un correo de Sender, también quede de baja aquí: Sender → Settings → Webhooks → añade un webhook con los eventos «subscribers/unsubscribed» y «groups/unsubscribed», y pega esta dirección:</p>
     <input id="aWebhook" readonly onclick="this.select()">
+    <label class="c"><span>Clave de firma del webhook (opcional)</span><input id="aFirma" placeholder="Signing secret de Sender"><small>Sender → Settings → Webhooks → Signing secret. Añade una comprobación extra.</small></label>
+    <div class="fila"><button class="btn sec" id="aFirmaB">Guardar clave de firma</button></div>
   </div>
   <div class="card"><h2>Contraseña del panel</h2><div class="fila"><input id="aPass" type="password" placeholder="Nueva contraseña (mín. 8)"><button class="btn sec" id="aPassB">Cambiar</button></div>
   <button class="btn sec" id="aSalir">Cerrar sesión</button></div>
