@@ -72,3 +72,6 @@ html{scroll-behavior:smooth}
 .pie{text-align:center;padding:30px 20px 40px;color:var(--suave);font-size:15px}
 .pie-logo{width:70px;margin:0 auto 8px;opacity:.95}
 .pie a{color:var(--suave)}
+
+.aviso-final{max-width:640px;margin:10px auto 0;padding:22px 20px;text-align:center;border-top:1px solid var(--oro-claro);color:var(--suave);font-size:17px}
+.aviso-final p{margin:6px 0}.aviso-final .av-t{font-family:'Cormorant Garamond',Georgia,serif;font-size:24px;font-weight:700;color:#2b1838}
