@@ -33,6 +33,7 @@ export default {
       }
     } catch (e) {
       console.error('Error', e && e.stack || e);
+      if (ruta.startsWith('/api/admin')) return new Response(JSON.stringify({ error: 'Error interno: ' + String((e && e.message) || e).slice(0, 200) }), { status: 500, headers: { 'content-type': 'application/json' } });
       return new Response('Error interno', { status: 500 });
     }
     return estatico();

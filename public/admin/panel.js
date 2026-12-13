@@ -15,10 +15,16 @@ async function api(ruta, opt = {}) {
 // ---------- Acceso ----------
 let configurado = true;
 async function inicio() {
-  const e = await api('estado');
-  configurado = e.configurado;
-  if (e.sesion) return entrarApp();
-  mostrarLogin();
+  try {
+    const e = await api('estado');
+    configurado = e.configurado;
+    if (e.sesion) return entrarApp();
+    mostrarLogin();
+  } catch (err) {
+    if (err.message === 'sesion') return;
+    mostrarLogin();
+    $('#eLogin').textContent = 'No se puede abrir el panel: ' + err.message;
+  }
 }
 function mostrarLogin() {
   $('#vApp').classList.add('oculto'); $('#vLogin').classList.remove('oculto');
