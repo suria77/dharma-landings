@@ -1,6 +1,6 @@
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const toast = (t) => { const e = $('#toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(e._t); e._t = setTimeout(() => (e.style.display = 'none'), 3200); };
 const fecha = (s) => (s ? new Date(s.replace(' ', 'T') + (s.includes('Z') ? '' : 'Z')).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: '2-digit' }) : '');
 
@@ -103,10 +103,10 @@ $('#cSig').onclick = () => { if ((pag + 1) * 50 < totalC) { pag++; cargarContact
 $('#cNuevo').onclick = () => abrirContacto(null);
 
 function abrirContacto(c) {
-  $('#dcEmail').value = c?.email || ''; $('#dcEmail').readOnly = !!c;
-  $('#dcNombre').value = c?.nombre || '';
-  $('#dcGrupos').value = String(c?.grupos || '').split('|').filter(Boolean).join(', ');
-  $('#dcEstado').value = c?.estado || 'activo';
+  $('#dcEmail').value = (c && c.email) || ''; $('#dcEmail').readOnly = !!c;
+  $('#dcNombre').value = (c && c.nombre) || '';
+  $('#dcGrupos').value = String((c && c.grupos) || '').split('|').filter(Boolean).join(', ');
+  $('#dcEstado').value = (c && c.estado) || 'activo';
   $('#dcInfo').textContent = c ? `Origen: ${c.origen || '—'} · Consentimiento: ${c.consentimiento || '—'}` : '';
   $('#dcBorrar').classList.toggle('oculto', !c);
   $('#dContacto').showModal();
@@ -139,13 +139,13 @@ $('#lNueva').onclick = () => abrirLanding(null);
 const CAMPOS = ['titulo', 'antetitulo', 'subtitulo', 'texto', 'imagen_url', 'descarga_url', 'grupo', 'boton', 'gracias_titulo', 'gracias_texto', 'cta2_texto', 'cta2_url', 'idioma', 'color'];
 let slugOriginal = null;
 function abrirLanding(l) {
-  slugOriginal = l?.slug || null;
+  slugOriginal = (l && l.slug) || null;
   $('#dlTit').textContent = l ? 'Editar landing' : 'Nueva landing';
-  CAMPOS.forEach((k) => ($('#f_' + k).value = l?.[k] ?? (k === 'idioma' ? 'es' : k === 'color' ? '#7e22c5' : '')));
-  let p = []; try { p = JSON.parse(l?.puntos || '[]'); } catch {}
+  CAMPOS.forEach((k) => ($('#f_' + k).value = (l && l[k] != null ? l[k] : (k === 'idioma' ? 'es' : k === 'color' ? '#7e22c5' : ''))));
+  let p = []; try { p = JSON.parse((l && l.puntos) || '[]'); } catch (_e) {}
   $('#f_puntos').value = p.join('\n');
-  $('#f_slug').value = l?.slug || '';
-  $('#f_activa').checked = !!l?.activa;
+  $('#f_slug').value = (l && l.slug) || '';
+  $('#f_activa').checked = !!(l && l.activa);
   $('#dlBorrar').classList.toggle('oculto', !l);
   $('#dlErr').textContent = '';
   actualizarUrl();
