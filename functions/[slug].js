@@ -8,7 +8,7 @@ export const T = {
     consent: 'Acepto recibir el PDF y los correos de Dharma Eterno (meditación, música y sabiduría espiritual). Puedo darme de baja cuando quiera. He leído la <a href="/privacidad" target="_blank">política de privacidad</a>.',
     enviando: 'Enviando…', error: 'Algo no ha ido bien. Revisa tu correo e inténtalo de nuevo.',
     gracias: '¡Gracias! Aquí tienes tu regalo', graciasTxt: 'Tu PDF ya está listo. Guárdalo en tu dispositivo para tenerlo siempre a mano.',
-    descargar: 'Descargar PDF', gratis: 'Gratis', noSpam: 'Sin spam. Puedes darte de baja en un clic.',
+    enviar: 'Enviar', descargar: 'Descargar PDF', gratis: 'Gratis', noSpam: 'Sin spam. Puedes darte de baja en un clic.',
     aviso: ['¡Gracias por confiar en nosotros!', 'Recibirás puntualmente nuestro boletín de temática espiritual.', 'Siempre podrás anular la suscripción desde el enlace de baja que aparece en la parte inferior de cada correo.'],
   },
   en: {
@@ -16,7 +16,7 @@ export const T = {
     consent: 'I agree to receive the PDF and emails from Dharma Eterno (meditation, music and spiritual wisdom). I can unsubscribe at any time. I have read the <a href="/privacidad?lang=en" target="_blank">privacy policy</a>.',
     enviando: 'Sending…', error: 'Something went wrong. Please check your email and try again.',
     gracias: 'Thank you! Here is your gift', graciasTxt: 'Your PDF is ready. Save it on your device so you always have it at hand.',
-    descargar: 'Download PDF', gratis: 'Free', noSpam: 'No spam. Unsubscribe in one click.',
+    enviar: 'Send', descargar: 'Download PDF', gratis: 'Free', noSpam: 'No spam. Unsubscribe in one click.',
     aviso: ['Thank you for trusting us!', 'You will regularly receive our newsletter on spiritual topics.', 'You can always unsubscribe using the unsubscribe link at the bottom of every email.'],
   },
 };
@@ -37,7 +37,7 @@ export function renderLanding(l, preview = false) {
     <form id="alta" novalidate data-slug="${esc(l.slug)}" data-lang="${esc(l.idioma)}">
       <label class="campo"><span class="oculto">${t.email}</span><input name="email" type="email" placeholder="${t.email}" autocomplete="email" inputmode="email" required maxlength="200"></label>
       <label class="oculto" aria-hidden="true">Web<input name="web" tabindex="-1" autocomplete="off"></label>
-      <button type="submit" class="boton rojo">${esc(l.boton || 'Quiero mi PDF gratis')}</button>
+      <div class="envio"><button type="submit" class="boton rojo peq">${t.enviar}</button></div>
       <p class="error" role="alert" hidden>${t.error}</p>
     </form>
     <div id="gracias" class="gracias" hidden>

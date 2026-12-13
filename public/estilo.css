@@ -84,3 +84,5 @@ html{scroll-behavior:smooth}
 .boton.rojo{background:#d32020;box-shadow:0 14px 28px -14px rgba(180,20,20,.7)}
 .boton.rojo:hover{background:#b81a1a}
 .simple-l .gracias .boton{margin-top:8px}
+.envio{text-align:center;margin-top:34px}
+.boton.peq{display:inline-block;width:auto;min-width:150px;font-size:17px;padding:11px 34px;letter-spacing:.08em;text-transform:uppercase}
