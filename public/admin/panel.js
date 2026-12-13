@@ -5,7 +5,12 @@ const toast = (t) => { const e = $('#toast'); e.textContent = t; e.style.display
 const fecha = (s) => (s ? new Date(s.replace(' ', 'T') + (s.includes('Z') ? '' : 'Z')).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: '2-digit' }) : '');
 
 async function api(ruta, opt = {}) {
-  const r = await fetch('/api/admin/' + ruta, { ...opt, headers: { 'content-type': 'application/json' }, body: opt.body ? JSON.stringify(opt.body) : undefined });
+  const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const tmo = ctl ? setTimeout(() => ctl.abort(), 15000) : null;
+  let r;
+  try { r = await fetch('/api/admin/' + ruta, { ...opt, signal: ctl ? ctl.signal : undefined, credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: opt.body ? JSON.stringify(opt.body) : undefined }); }
+  catch (e) { throw new Error('el servidor no responde (' + e.message + ')'); }
+  finally { if (tmo) clearTimeout(tmo); }
   const d = await r.json().catch(() => ({}));
   if (r.status === 401) { mostrarLogin(); throw new Error('sesion'); }
   if (!r.ok) throw new Error(d.error || 'Error ' + r.status);
@@ -20,6 +25,7 @@ async function inicio() {
     configurado = e.configurado;
     if (e.sesion) return entrarApp();
     mostrarLogin();
+    $('#eLogin').textContent = '';
   } catch (err) {
     if (err.message === 'sesion') return;
     mostrarLogin();

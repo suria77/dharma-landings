@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Panel · Contactos Dharma Eterno</title><meta name="robots" content="noindex">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Lato:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--ac:#7e22c5;--oro:#b8892f;--t:#2a2230;--s:#5f5566;--b:#e8dcc6;--f:#faf6ef;--p:#fffdf9}
@@ -58,7 +58,7 @@ dialog::backdrop{background:rgba(40,20,50,.45)}
 .barra{display:flex;gap:10px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
 </style></head>
 <body>
-<div id="vLogin" class="login oculto"><div class="card">
+<div id="vLogin" class="login"><div class="card">
   <img src="/img/logo-dharma-eterno.png" alt="">
   <h1>Panel de contactos</h1>
   <form id="fLogin" autocomplete="on" style="margin:0">
@@ -70,7 +70,7 @@ dialog::backdrop{background:rgba(40,20,50,.45)}
   </div>
   <button type="submit" class="btn" style="width:100%" id="bEntrar">Entrar</button>
   </form>
-  <p id="eLogin" class="muted" style="color:#9b1c1c;margin-top:10px"></p>
+  <p id="eLogin" class="muted" style="color:#9b1c1c;margin-top:10px">Cargando… (si este mensaje no desaparece, el navegador no ejecuta el panel)</p>
 </div></div>
 
 <div id="vApp" class="oculto">
