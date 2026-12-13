@@ -75,3 +75,12 @@ html{scroll-behavior:smooth}
 
 .aviso-final{max-width:640px;margin:10px auto 0;padding:22px 20px;text-align:center;border-top:1px solid var(--oro-claro);color:var(--suave);font-size:17px}
 .aviso-final p{margin:6px 0}.aviso-final .av-t{font-family:'Cormorant Garamond',Georgia,serif;font-size:24px;font-weight:700;color:#2b1838}
+
+/* ---------- Landing simple ---------- */
+.simple-l{max-width:680px;padding-top:22px}
+.banner img{width:100%;border-radius:18px;box-shadow:0 18px 44px -24px rgba(70,40,90,.45)}
+.simple-l .caja-form{margin-top:22px;padding:24px 22px}
+.simple-l .campo{margin-bottom:14px}
+.boton.rojo{background:#d32020;box-shadow:0 14px 28px -14px rgba(180,20,20,.7)}
+.boton.rojo:hover{background:#b81a1a}
+.simple-l .gracias .boton{margin-top:8px}

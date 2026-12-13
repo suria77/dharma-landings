@@ -29,36 +29,22 @@ export function renderLanding(l, preview = false) {
   const parrafos = String(l.texto || '').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
 
   const cuerpo = `
-<main class="landing">
+<main class="landing simple-l">
   ${preview ? '<div class="aviso-preview">Vista previa · esta landing está en borrador</div>' : ''}
-  <section class="hero">
-    ${l.imagen_url ? `<div class="hero-img"><img src="${esc(l.imagen_url)}" alt="${esc(l.titulo)}"></div>` : ''}
-    <div class="hero-txt">
-      ${l.antetitulo ? `<p class="antetitulo">${esc(l.antetitulo)}</p>` : `<p class="antetitulo">${t.gratis}</p>`}
-      <h1>${esc(l.titulo)}</h1>
-      ${l.subtitulo ? `<p class="subtitulo">${esc(l.subtitulo)}</p>` : ''}
-      <a href="#formulario" class="boton ir">${esc(l.boton || 'Quiero mi PDF gratis')} ↓</a>
-    </div>
-  </section>
-  <section class="contenido">
-    ${parrafos.map((p) => `<p>${esc(p).replace(/\n/g, '<br>')}</p>`).join('')}
-    ${puntos.length ? `<ul class="puntos">${puntos.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}
-  </section>
+  <h1 class="oculto">${esc(l.titulo)}</h1>
+  ${l.imagen_url ? `<div class="banner"><img src="${esc(l.imagen_url)}" alt="${esc(l.titulo)}"></div>` : ''}
   <section class="caja-form" id="formulario">
     <form id="alta" novalidate data-slug="${esc(l.slug)}" data-lang="${esc(l.idioma)}">
-      <label class="campo"><span>${t.nombre}</span><input name="nombre" autocomplete="given-name" maxlength="80"></label>
-      <label class="campo"><span>${t.email}</span><input name="email" type="email" autocomplete="email" required maxlength="200"></label>
+      <label class="campo"><span class="oculto">${t.email}</span><input name="email" type="email" placeholder="${t.email}" autocomplete="email" inputmode="email" required maxlength="200"></label>
       <label class="oculto" aria-hidden="true">Web<input name="web" tabindex="-1" autocomplete="off"></label>
-      <label class="consent"><input type="checkbox" name="consent" required><span>${t.consent}</span></label>
-      <button type="submit" class="boton">${esc(l.boton || 'Quiero mi PDF gratis')}</button>
-      <p class="nospam">${t.noSpam}</p>
+      <button type="submit" class="boton rojo">${esc(l.boton || 'Quiero mi PDF gratis')}</button>
       <p class="error" role="alert" hidden>${t.error}</p>
     </form>
     <div id="gracias" class="gracias" hidden>
       <div class="sello">✦</div>
       <h2>${esc(l.gracias_titulo || t.gracias)}</h2>
-      <p>${esc(l.gracias_texto || t.graciasTxt)}</p>
-      <a id="descarga" class="boton" href="#" target="_blank" rel="noopener">${t.descargar}</a>
+      ${l.gracias_texto ? `<p>${esc(l.gracias_texto)}</p>` : ''}
+      <a id="descarga" class="boton rojo" href="#" target="_blank" rel="noopener">${t.descargar}</a>
       ${l.cta2_url ? `<a class="boton secundario" href="${esc(l.cta2_url)}" target="_blank" rel="noopener">${esc(l.cta2_texto || 'Descubre más')}</a>` : ''}
     </div>
   </section>

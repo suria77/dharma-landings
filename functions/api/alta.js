@@ -14,7 +14,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
   const l = await env.DB.prepare('SELECT slug, grupo, descarga_url, idioma, activa FROM landings WHERE slug=?').bind(String(d.slug || '')).first();
   if (!l || !l.activa) return json({ ok: false, error: 'landing' }, 404);
 
-  const consentimiento = `${new Date().toISOString()} · landing ${l.slug} · casilla marcada`;
+  const consentimiento = `${new Date().toISOString()} · landing ${l.slug} · envío del formulario con el aviso de boletín y baja visible`;
   await env.DB.batch([
     env.DB.prepare(`INSERT INTO contactos(email,nombre,origen,consentimiento,idioma) VALUES(?,?,?,?,?)
       ON CONFLICT(email) DO UPDATE SET nombre=COALESCE(NULLIF(excluded.nombre,''),contactos.nombre), estado='activo', baja=NULL, consentimiento=excluded.consentimiento`)

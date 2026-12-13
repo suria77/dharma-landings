@@ -9,12 +9,11 @@
     err.hidden = true;
     const email = f.email.value.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { f.email.focus(); err.hidden = false; return; }
-    if (!f.consent.checked) { f.consent.focus(); f.consent.parentElement.style.color = '#9b1c1c'; return; }
     btn.disabled = true; btn.textContent = window.__T.enviando;
     try {
       const r = await fetch('/api/alta', {
         method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ slug: f.dataset.slug, email, nombre: f.nombre.value.trim(), consent: true, web: f.web.value, t: Date.now() - window.__T0 }),
+        body: JSON.stringify({ slug: f.dataset.slug, email, nombre: '', consent: true, web: f.web.value, t: Date.now() - window.__T0 }),
       });
       const d = await r.json();
       if (!r.ok || !d.ok) throw new Error(d.error || 'error');
