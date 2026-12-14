@@ -9,15 +9,15 @@ export const T = {
     enviando: 'Enviando…', error: 'Algo no ha ido bien. Revisa tu correo e inténtalo de nuevo.',
     gracias: '¡Gracias! Aquí tienes tu PDF gratuito', graciasTxt: 'Tu PDF ya está listo. Guárdalo en tu dispositivo para tenerlo siempre a mano.',
     enviar: 'Enviar', descargar: 'Descargar PDF', gratis: 'Gratis', noSpam: 'Sin spam. Puedes darte de baja en un clic.',
-    aviso: ['¡Gracias por confiar en nosotros!', 'Recibirás puntualmente nuestro boletín de temática espiritual.', 'Siempre podrás anular la suscripción desde el enlace de baja que aparece en la parte inferior de cada correo.'],
+    aviso: ['Esperamos que este PDF nutra tu espíritu', 'Recibirás puntualmente nuestro boletín de temática espiritual.', 'Siempre podrás anular la suscripción desde el enlace de baja que aparece en la parte inferior de cada correo.'],
   },
   en: {
     nombre: 'Your name', email: 'Your email address',
     consent: 'I agree to receive the PDF and emails from Dharma Eterno (meditation, music and spiritual wisdom). I can unsubscribe at any time. I have read the <a href="/privacidad?lang=en" target="_blank">privacy policy</a>.',
     enviando: 'Sending…', error: 'Something went wrong. Please check your email and try again.',
-    gracias: 'Thank you! Here is your gift', graciasTxt: 'Your PDF is ready. Save it on your device so you always have it at hand.',
+    gracias: 'Thank you! Here is your free PDF', graciasTxt: 'Your PDF is ready. Save it on your device so you always have it at hand.',
     enviar: 'Send', descargar: 'Download PDF', gratis: 'Free', noSpam: 'No spam. Unsubscribe in one click.',
-    aviso: ['Thank you for trusting us!', 'You will regularly receive our newsletter on spiritual topics.', 'You can always unsubscribe using the unsubscribe link at the bottom of every email.'],
+    aviso: ['We hope this PDF nourishes your spirit', 'You will regularly receive our newsletter on spiritual topics.', 'You can always unsubscribe using the unsubscribe link at the bottom of every email.'],
   },
 };
 
