@@ -84,7 +84,7 @@ async function cargarResumen() {
   ${d.landings.map((l) => `<tr><td><b>${esc(l.titulo)}</b><br><span class="chip ${l.activa ? 'verde' : 'gris'}">${l.activa ? 'Publicada' : 'Borrador'}</span> <span class="muted">/${esc(l.slug)}</span></td><td>${esc(l.grupo)}</td><td>${l.vistas}</td><td>${l.altas}</td><td><b>${conv(l)}</b></td></tr>`).join('')}
   </tbody></table></div></div>
   <div class="card"><h2>Grupos</h2><div class="tabla"><table><thead><tr><th>Grupo</th><th>Activos</th><th>Total</th><th></th></tr></thead><tbody>
-  ${d.grupos.map((g) => `<tr><td><b>${esc(g.grupo)}</b></td><td>${g.activos}</td><td>${g.n}</td><td><a class="btn sec peq" href="/api/admin/exportar?grupo=${encodeURIComponent(g.grupo)}">CSV</a></td></tr>`).join('') || '<tr><td colspan="4" class="muted">Todavía no hay contactos.</td></tr>'}
+  ${d.grupos.map((g) => `<tr><td><b>${esc(g.grupo)}</b></td><td>${g.activos}</td><td>${g.n}</td><td><a class="btn sec peq" href="/api/admin/exportar?grupo=${encodeURIComponent(g.grupo)}">CSV</a> <a class="btn sec peq" href="/api/admin/exportar?formato=sender&grupo=${encodeURIComponent(g.grupo)}">CSV Sender</a></td></tr>`).join('') || '<tr><td colspan="4" class="muted">Todavía no hay contactos.</td></tr>'}
   </tbody></table></div></div>`;
 }
 

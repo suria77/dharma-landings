@@ -108,8 +108,10 @@ export async function onRequest(ctx) {
     const args = []; let w = soloActivos ? "WHERE c.estado='activo'" : '';
     if (grupo) { w += (w ? ' AND ' : 'WHERE ') + 'c.email IN (SELECT email FROM contacto_grupos WHERE grupo=?)'; args.push(grupo); }
     const filas = (await db.prepare(`SELECT c.email,c.nombre,c.estado,c.origen,c.creado,c.consentimiento,(SELECT group_concat(grupo,'|') FROM contacto_grupos g WHERE g.email=c.email) grupos FROM contactos c ${w} ORDER BY c.creado`).bind(...args).all()).results;
-    const cab = ['email', 'nombre', 'grupos', 'estado', 'origen', 'creado', 'consentimiento'];
-    const csv = '﻿' + [cab.join(','), ...filas.map((f) => cab.map((k) => csvCelda(f[k])).join(','))].join('\n');
+    const paraSender = url.searchParams.get('formato') === 'sender';
+    const cab = paraSender ? ['email', 'firstname'] : ['email', 'nombre', 'grupos', 'estado', 'origen', 'creado', 'consentimiento'];
+    if (paraSender) filas.forEach((f) => { f.firstname = f.nombre; });
+    const csv = (paraSender ? '' : '﻿') + [cab.join(','), ...filas.map((f) => cab.map((k) => csvCelda(f[k])).join(','))].join('\n');
     const nombre = `contactos-${(grupo || 'todos').toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${new Date().toISOString().slice(0, 10)}.csv`;
     return new Response(csv, { headers: { 'content-type': 'text/csv; charset=utf-8', 'content-disposition': `attachment; filename="${nombre}"` } });
   }
