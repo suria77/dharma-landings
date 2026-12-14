@@ -73,7 +73,7 @@ async function sender(key, path, method = 'GET', body) {
   });
   const txt = await r.text();
   let data = null; try { data = txt ? JSON.parse(txt) : null; } catch (e) { data = txt; }
-  return { ok: r.ok, status: r.status, data };
+  return { ok: r.ok, status: r.status, data, espera: parseInt(r.headers.get('retry-after') || '0', 10) || 0 };
 }
 export async function senderCuenta(key) { return sender(key, '/groups?page=1'); }
 
@@ -127,19 +127,19 @@ export async function senderBaja(db, email) {
   await sender(key, '/subscribers/' + encodeURIComponent(email), 'PATCH', { subscriber_status: 'UNSUBSCRIBED' });
 }
 // Sube un lote de contactos activos que aún no están en Sender (sin disparar automatizaciones)
-export async function senderLote(db, key, cuantos = 25) {
+export async function senderLote(db, key, cuantos = 20) {
   const filas = (await db.prepare(`SELECT c.email, c.nombre, GROUP_CONCAT(g.grupo,'|') grupos
     FROM contactos c JOIN contacto_grupos g ON g.email=c.email
     WHERE c.estado='activo' AND COALESCE(c.brevo_sync,'') NOT LIKE 'sender%' AND COALESCE(c.brevo_sync,'')<>'ERR'
     GROUP BY c.email LIMIT ?`).bind(cuantos).all()).results;
-  let hechos = 0, errores = 0, ultimoError = '', parar = false;
+  let hechos = 0, errores = 0, ultimoError = '', parar = false, espera = 0;
   for (const f of filas) {
     if (parar) break;
     try {
       const ids = [];
       for (const g of String(f.grupos).split('|')) ids.push(await senderGrupo(db, key, g));
       const r = await senderEnviar(key, f.email, f.nombre || '', ids, false);
-      if (r.status === 429) { parar = true; ultimoError = 'Sender pide ir más despacio (429): espera un minuto y vuelve a pulsar'; break; }
+      if (r.status === 429) { parar = true; espera = r.espera || 65; ultimoError = 'Sender pide ir más despacio (429)'; break; }
       if (!r.ok) throw new Error(r.status + ' ' + JSON.stringify(r.data).slice(0, 200));
       await db.prepare("UPDATE contactos SET brevo_sync='sender '||datetime('now') WHERE email=?").bind(f.email).run();
       hechos++;
@@ -149,7 +149,7 @@ export async function senderLote(db, key, cuantos = 25) {
     }
   }
   const pend = await db.prepare(`SELECT COUNT(*) n FROM contactos WHERE estado='activo' AND COALESCE(brevo_sync,'') NOT LIKE 'sender%' AND COALESCE(brevo_sync,'')<>'ERR'`).first();
-  return { hechos, errores, ultimoError, pendientes: pend.n, parar };
+  return { hechos, errores, ultimoError, pendientes: pend.n, parar, espera };
 }
 export async function hmacHex(secret, msg) {
   const key = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);

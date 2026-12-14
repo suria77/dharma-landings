@@ -227,17 +227,31 @@ $('#aGuardar').onclick = async () => {
 $('#aQuitar').onclick = async () => { if (confirm('¿Desconectar Sender?')) { await api('ajustes', { method: 'POST', body: { sender_key: '' } }); cargarAjustes(); } };
 $('#aFirmaB').onclick = async () => { try { await api('ajustes', { method: 'POST', body: { sender_secret: $('#aFirma').value } }); $('#aFirma').value = ''; toast('Guardada'); cargarAjustes(); } catch (e) { toast(e.message); } };
 let subiendo = false;
+function esperar(seg, texto) {
+  return new Promise(function (ok) {
+    var n = seg;
+    (function tic() {
+      $('#aProgreso').textContent = texto + ' · siguiente tanda en ' + n + ' s';
+      if (n <= 0) return ok();
+      n--; setTimeout(tic, 1000);
+    })();
+  });
+}
 async function subirTodo(reintentar) {
   if (subiendo) return;
   subiendo = true;
-  let hechos = 0, errores = 0, primera = true;
+  let hechos = 0, errores = 0, primera = true, vacias = 0;
   try {
-    for (let i = 0; i < 200; i++) {
+    for (let i = 0; i < 400; i++) {
       const r = await api('sender/sincronizar', { method: 'POST', body: { reintentar: primera && reintentar } });
       primera = false;
       hechos += r.hechos; errores += r.errores;
-      $('#aProgreso').textContent = 'Subidos: ' + hechos + ' · pendientes: ' + r.pendientes + (errores ? ' · con error: ' + errores : '') + (r.ultimoError ? ' · ' + r.ultimoError : '');
-      if (r.parar || r.pendientes === 0 || (r.hechos === 0 && r.errores === 0)) break;
+      const txt = 'Subidos: ' + hechos + ' · pendientes: ' + r.pendientes + (errores ? ' · con error: ' + errores : '');
+      $('#aProgreso').textContent = txt;
+      if (r.pendientes === 0) break;
+      if (r.parar) { vacias = r.hechos === 0 ? vacias + 1 : 0; if (vacias > 6) { $('#aProgreso').textContent = txt + ' · Sender sigue pidiendo esperar; vuelve a pulsar en unos minutos'; break; } await esperar((r.espera || 65) + 5, txt + ' · Sender pide ir más despacio, espero'); continue; }
+      if (r.hechos === 0 && r.errores === 0) break;
+      await esperar(22, txt);
     }
   } catch (e) { toast(e.message); }
   subiendo = false;

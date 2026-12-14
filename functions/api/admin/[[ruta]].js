@@ -199,7 +199,7 @@ export async function onRequest(ctx) {
     if (!key) return json({ error: 'Primero guarda la clave de Sender en Ajustes' }, 400);
     const d = await body();
     if (d.reintentar) await db.prepare("UPDATE contactos SET brevo_sync=NULL WHERE brevo_sync='ERR'").run();
-    return json({ ok: true, ...(await senderLote(db, key, 25)) });
+    return json({ ok: true, ...(await senderLote(db, key, 20)) });
   }
   if (ruta === 'enlace-baja') {
     const e = normEmail(url.searchParams.get('email'));
