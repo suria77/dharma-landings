@@ -2,7 +2,7 @@
 
 Landings de captación (PDF gratis), base de contactos propia (Cloudflare D1) y envío con Sender.
 
-- `/` portada con todos los regalos publicados (sirve como enlace en la bio)
+- `/` portada con todos los PDF gratuitos publicados (sirve como enlace en la bio)
 - `/<dirección>` cada landing
 - `/admin` panel: contactos, grupos, landings, importar CSV, Sender
 - `/privacidad` política de privacidad · `/baja` darse de baja

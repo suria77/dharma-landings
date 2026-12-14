@@ -7,7 +7,7 @@ export const T = {
     nombre: 'Tu nombre', email: 'Tu correo electrónico',
     consent: 'Acepto recibir el PDF y los correos de Dharma Eterno (meditación, música y sabiduría espiritual). Puedo darme de baja cuando quiera. He leído la <a href="/privacidad" target="_blank">política de privacidad</a>.',
     enviando: 'Enviando…', error: 'Algo no ha ido bien. Revisa tu correo e inténtalo de nuevo.',
-    gracias: '¡Gracias! Aquí tienes tu regalo', graciasTxt: 'Tu PDF ya está listo. Guárdalo en tu dispositivo para tenerlo siempre a mano.',
+    gracias: '¡Gracias! Aquí tienes tu PDF gratuito', graciasTxt: 'Tu PDF ya está listo. Guárdalo en tu dispositivo para tenerlo siempre a mano.',
     enviar: 'Enviar', descargar: 'Descargar PDF', gratis: 'Gratis', noSpam: 'Sin spam. Puedes darte de baja en un clic.',
     aviso: ['¡Gracias por confiar en nosotros!', 'Recibirás puntualmente nuestro boletín de temática espiritual.', 'Siempre podrás anular la suscripción desde el enlace de baja que aparece en la parte inferior de cada correo.'],
   },
