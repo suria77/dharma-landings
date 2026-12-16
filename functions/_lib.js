@@ -174,3 +174,20 @@ ${noindex ? '<meta name="robots" content="noindex">' : ''}<link rel="icon" href=
 <link rel="stylesheet" href="/estilo.css"><style>:root{--acento:${esc(color)}}</style></head><body>${cuerpo}
 <footer class="pie"><img src="${LOGO}" alt="${MARCA}" class="pie-logo" loading="lazy"><p>${MARCA} · <a href="/privacidad">${idioma === 'en' ? 'Privacy' : 'Privacidad'}</a> · <a href="mailto:${CONTACTO}">${CONTACTO}</a></p></footer></body></html>`;
 }
+
+// Aviso por correo a Dharma Eterno en cada descarga de PDF (una por envío del formulario)
+export async function senderAviso(db, { email, titulo, grupo, nuevo }) {
+  const key = await ajuste(db, 'sender_key');
+  if (!key) return;
+  const total = await db.prepare("SELECT COUNT(*) n FROM contactos WHERE estado='activo'").first();
+  const r = await sender(key, '/message/send', 'POST', {
+    from: { email: CONTACTO, name: 'Avisos Dharma Eterno' },
+    to: { email: CONTACTO, name: MARCA },
+    subject: `${nuevo ? 'Nuevo suscriptor' : 'Nueva descarga'} · ${titulo}`,
+    html: `<div style="font-family:Arial,sans-serif;font-size:17px;line-height:1.6;color:#222">
+<p><b>${nuevo ? 'Tienes un nuevo suscriptor' : 'Un suscriptor que ya tenías ha descargado otro PDF'}</b></p>
+<p>PDF: <b>${esc(titulo)}</b><br>Correo: ${esc(email)}<br>Grupo: ${esc(grupo)}</p>
+<p>Contactos activos en tu base de las landings: ${total.n}</p></div>`
+  });
+  if (!r.ok) throw new Error('Sender aviso: ' + r.status + ' ' + JSON.stringify(r.data).slice(0, 300));
+}

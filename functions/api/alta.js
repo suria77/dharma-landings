@@ -1,4 +1,4 @@
-import { json, emailValido, normEmail, senderAlta, contar } from '../_lib.js';
+import { json, emailValido, normEmail, senderAlta, senderAviso, contar } from '../_lib.js';
 
 export async function onRequestPost({ request, env, waitUntil }) {
   let d;
@@ -11,10 +11,11 @@ export async function onRequestPost({ request, env, waitUntil }) {
   if (!emailValido(email)) return json({ ok: false, error: 'email' }, 400);
   if (!d.consent) return json({ ok: false, error: 'consent' }, 400);
 
-  const l = await env.DB.prepare('SELECT slug, grupo, descarga_url, idioma, activa FROM landings WHERE slug=?').bind(String(d.slug || '')).first();
+  const l = await env.DB.prepare('SELECT slug, titulo, grupo, descarga_url, idioma, activa FROM landings WHERE slug=?').bind(String(d.slug || '')).first();
   if (!l || !l.activa) return json({ ok: false, error: 'landing' }, 404);
 
   const consentimiento = `${new Date().toISOString()} · landing ${l.slug} · envío del formulario con el aviso de boletín y baja visible`;
+  const yaEstaba = await env.DB.prepare('SELECT 1 FROM contactos WHERE email=?').bind(email).first();
   await env.DB.batch([
     env.DB.prepare(`INSERT INTO contactos(email,nombre,origen,consentimiento,idioma) VALUES(?,?,?,?,?)
       ON CONFLICT(email) DO UPDATE SET nombre=COALESCE(NULLIF(excluded.nombre,''),contactos.nombre), estado='activo', baja=NULL, consentimiento=excluded.consentimiento`)
@@ -27,6 +28,8 @@ export async function onRequestPost({ request, env, waitUntil }) {
     try { await contar(env.DB, l.slug, 'altas'); } catch {}
     try { await senderAlta(env.DB, email, nombre, [l.grupo]); }
     catch (e) { await env.DB.prepare("INSERT INTO ajustes(clave,valor) VALUES('sender_ultimo_error',?) ON CONFLICT(clave) DO UPDATE SET valor=excluded.valor").bind(new Date().toISOString() + ' ' + String(e.message).slice(0, 400)).run(); }
+    try { await senderAviso(env.DB, { email, titulo: l.titulo, grupo: l.grupo, nuevo: !yaEstaba }); }
+    catch (e) { await env.DB.prepare("INSERT INTO ajustes(clave,valor) VALUES('aviso_ultimo_error',?) ON CONFLICT(clave) DO UPDATE SET valor=excluded.valor").bind(new Date().toISOString() + ' ' + String(e.message).slice(0, 400)).run(); }
   })());
 
   return json({ ok: true, descarga: l.descarga_url });
