@@ -23,8 +23,8 @@ h1,h2,h3,h4{font-family:'Calibri Light','Calibri',Carlito,Lato,Arial,sans-serif;
 .sec>.vel{position:absolute;inset:0;background:rgba(255,255,255,.38);pointer-events:none}
 .in{position:relative;max-width:1060px;margin:0 auto}
 .centro{text-align:center}
-.dos{display:grid;grid-template-columns:1fr;gap:36px;align-items:center}
-@media(min-width:860px){.dos{grid-template-columns:1fr 1fr;gap:56px}.dos.inv .a{order:2}}
+.dos{display:grid;grid-template-columns:minmax(0,1fr);gap:36px;align-items:center}
+@media(min-width:860px){.dos{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px}.dos.inv .a{order:2}}
 
 /* barra superior */
 .top{background:#fff;border-bottom:1px solid var(--oro-claro);padding:12px 20px;text-align:center}
