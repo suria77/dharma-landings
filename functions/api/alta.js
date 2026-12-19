@@ -3,8 +3,12 @@ import { json, emailValido, normEmail, senderAlta, senderAviso, contar } from '.
 export async function onRequestPost({ request, env, waitUntil }) {
   let d;
   try { d = await request.json(); } catch { return json({ ok: false, error: 'datos' }, 400); }
-  // Trampa anti-bots: campo oculto relleno o envío demasiado rápido
-  if (d.web || (d.t && Number(d.t) < 2500)) return json({ ok: true, descarga: null });
+  // Trampa anti-bots: un envío sospechoso no se registra, pero la persona sí recibe su PDF (nunca se queda sin descarga)
+  const sospechoso = !!(d.web || (d.t && Number(d.t) < 1200));
+  if (sospechoso) {
+    const q = await env.DB.prepare('SELECT descarga_url FROM landings WHERE slug=? AND activa=1').bind(String(d.slug || '')).first();
+    return json({ ok: true, descarga: q ? q.descarga_url : null });
+  }
 
   const email = normEmail(d.email);
   const nombre = String(d.nombre || '').trim().slice(0, 80);
