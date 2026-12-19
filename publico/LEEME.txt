@@ -1,0 +1,1 @@
+Carpeta publicada en Vercel (dharma-publico): páginas públicas fuera de Cloudflare.
