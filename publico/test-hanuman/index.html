@@ -778,14 +778,14 @@ async function copyText(){
   try{ document.execCommand("copy"); toast("Lectura copiada. Pégala en Notas o en un email."); }catch(e){ toast("No se pudo copiar en este navegador."); }
   ta.remove();
 }
-const clean=s=>String(s).replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/[—–]/g,"-").replace(/…/g,"...");
+const clean=s=>String(s).normalize("NFC").replace(/[^\x00-\xff‘’“”—–…]/g,c=>c.normalize("NFD").replace(/[\u0300-\u036f]/g,"")).replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/[—–]/g,"-").replace(/…/g,"...");
 function makePDF(){
   const {jsPDF}=window.jspdf; const doc=new jsPDF({unit:"mm",format:"a4"});
   const W=210,H=297,M=22,TW=W-2*M; let y;
   const page=()=>{ doc.setFillColor(255,248,236); doc.rect(0,0,W,H,"F"); doc.setDrawColor(168,116,24); doc.setLineWidth(.6); doc.rect(9,9,W-18,H-18); doc.setLineWidth(.2); doc.rect(11.5,11.5,W-23,H-23); y=M+2; };
   const need=h=>{ if(y+h>H-M){ doc.addPage(); page(); } };
   const txt=(s,size,style,rgb,o={})=>{ doc.setFont("times",style); doc.setFontSize(size); doc.setTextColor(...rgb);
-    const lines=doc.splitTextToSize(clean(s),o.w||TW); const lh=size*.5; lines.forEach(l=>{ need(lh); o.center?doc.text(l,W/2,y,{align:"center"}):doc.text(l,o.x||M,y); y+=lh; }); };
+    if(o.center&&size>=18) y+=size*.19; const lines=doc.splitTextToSize(clean(s),o.w||TW); const lh=size*.5; lines.forEach(l=>{ need(lh); o.center?doc.text(l,W/2,y,{align:"center"}):doc.text(l,o.x||M,y); y+=lh; }); };
   const maroon=[110,20,20], ink=[42,22,14], gold=[168,116,24];
   const head=s=>{ need(20); y+=4; txt(s,15,"bold",maroon); doc.setDrawColor(216,71,27); doc.setLineWidth(.5); doc.line(M,y-2.5,M+28,y-2.5); y+=3; };
   const img=(src,w,h)=>{ need(h+4); try{ doc.addImage(src,"JPEG",W/2-w/2,y,w,h); y+=h+4; }catch(e){} };

@@ -1793,7 +1793,7 @@ async function copyText() {
   ta.remove();
 }
 function slug(s) { return (s || "lectura").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "lectura"; }
-const clean = s => String(s).replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/[—–]/g, "-").replace(/…/g, "...");
+const clean = s => String(s).normalize("NFC").replace(/[^\x00-\xff‘’“”—–…]/g,c=>c.normalize("NFD").replace(/[\u0300-\u036f]/g,"")).replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/[—–]/g, "-").replace(/…/g, "...");
 
 function makePDF() {
   const { jsPDF } = window.jspdf;

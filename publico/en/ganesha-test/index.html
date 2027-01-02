@@ -791,13 +791,13 @@ function pickV(arr, seed, salt) { return arr[hashStr(seed + "|" + salt) % arr.le
 function norm(s) { return (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’‘]/g, "'"); }
 function words(s) { return (s || "").trim().split(/\s+/).filter(Boolean).length; }
 function excerpt(s, max = 140) {
-  s = (s || "").trim().replace(/\s+/g, " ").replace(/[.,;«»"“”]+$/g, "").replace(/^[«"“]+/, "");
+  s = (s || "").trim().replace(/\s+/g, " ").replace(/[.,;“”"“”]+$/g, "").replace(/^[“"“]+/, "");
   if (s.length <= max) return s;
   const cut = s.slice(0, max); const sp = cut.lastIndexOf(" ");
   return (sp > 60 ? cut.slice(0, sp) : cut) + "…";
 }
 const PROPER = /^(I|I['’][a-z]+|Ganesha|Ekadanta|Mahodara|Lambodara|Vighnaraja|Vighnaharta|Buddhipriya|Madasura|Mohasura|Krodhasura|Mamasura|Mama|Om|Surya|Parvati|Vyasa|Lakshmi)\b/;
-function lcFirst(s) { if (!s || PROPER.test(s) || /^[«"“]/.test(s)) return s; return s.charAt(0).toLowerCase() + s.slice(1); }
+function lcFirst(s) { if (!s || PROPER.test(s) || /^[“"“]/.test(s)) return s; return s.charAt(0).toLowerCase() + s.slice(1); }
 function ucFirst(s) { return s ? s[0].toUpperCase() + s.slice(1) : s; }
 function joinEn(a) { return a.length <= 1 ? a.join("") : a.length === 2 ? a.join(" and ") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]; }
 function hasKw(n, k) { return new RegExp("(^|[^a-z])" + norm(k).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).test(n); }
@@ -1665,7 +1665,7 @@ function viewResult() {
 
     ${chosen.length ? `<section class="block"><h3>Your Commitments</h3><ul class="checks">${chosen.map(c => `<li>${esc(c.t)}</li>`).join("")}</ul></section>` : ""}
 
-    <div class="phrase"><p>“${esc((S.frase || X.affirmation).trim().replace(/^[«"“]|[»"”]$/g, ""))}”</p><span>Your phrase for this week</span></div>
+    <div class="phrase"><p>“${esc((S.frase || X.affirmation).trim().replace(/^[“"“]|[”"”]$/g, ""))}”</p><span>Your phrase for this week</span></div>
     ${R.L ? `<p class="lead" style="text-align:center;font-style:italic;margin-top:18px">${esc(R.L.cierre)}</p>` : ""}
 
     <div class="actions">
@@ -1709,7 +1709,7 @@ async function copyText() {
   ta.remove();
 }
 function slug(s) { return (s || "reading").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "reading"; }
-const clean = s => String(s).replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/[—–]/g, "-").replace(/…/g, "...");
+const clean = s => String(s).normalize("NFC").replace(/[^\x00-\xff‘’“”—–…]/g,c=>c.normalize("NFD").replace(/[\u0300-\u036f]/g,"")).replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/[—–]/g, "-").replace(/…/g, "...");
 
 function makePDF() {
   const { jsPDF } = window.jspdf;
@@ -1775,7 +1775,7 @@ function makePDF() {
   const chosen = COMMITMENTS.filter((c, i) => S.compromisos[i]);
   if (chosen.length) { headline("My Commitments"); chosen.forEach(c => { txt("·  " + c.t, 12, "normal", ink); y += 1; }); }
   need(30); y += 8;
-  txt(`“${(S.frase || X.affirmation).trim().replace(/^[«"“]|[»"”]$/g, "")}”`, 16, "italic", navy, { center: true }); y += 1;
+  txt(`“${(S.frase || X.affirmation).trim().replace(/^[“"“]|[”"”]$/g, "")}”`, 16, "italic", navy, { center: true }); y += 1;
   txt("Your phrase for this week", 10, "normal", gold, { center: true });
   if (R.L) { y += 6; txt(R.L.cierre, 12, "italic", ink, { center: true }); }
   need(32); y += 10;
