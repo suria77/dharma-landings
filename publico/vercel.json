@@ -3,8 +3,43 @@
  "trailingSlash": false,
  "redirects": [
   {
-   "source": "/GUIAQR",
-   "destination": "/guia-meditacion",
+   "source": "/GANESHA",
+   "destination": "/ganesha",
+   "permanent": false
+  },
+  {
+   "source": "/LAKSHMI",
+   "destination": "/lakshmi",
+   "permanent": false
+  },
+  {
+   "source": "/SHIVA",
+   "destination": "/shiva",
+   "permanent": false
+  },
+  {
+   "source": "/HANUMAN",
+   "destination": "/hanuman",
+   "permanent": false
+  },
+  {
+   "source": "/KRISHNA",
+   "destination": "/krishna",
+   "permanent": false
+  },
+  {
+   "source": "/DURGA",
+   "destination": "/durga",
+   "permanent": false
+  },
+  {
+   "source": "/KALI",
+   "destination": "/kali",
+   "permanent": false
+  },
+  {
+   "source": "/BUDA",
+   "destination": "/buda-lamina",
    "permanent": false
   }
  ],
