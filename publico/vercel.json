@@ -1,6 +1,13 @@
 {
  "cleanUrls": true,
  "trailingSlash": false,
+ "redirects": [
+  {
+   "source": "/GUIAQR",
+   "destination": "/guia-meditacion",
+   "permanent": false
+  }
+ ],
  "rewrites": [
   {
    "source": "/:path*",
