@@ -41,6 +41,46 @@
    "source": "/BUDA",
    "destination": "/buda-lamina",
    "permanent": false
+  },
+  {
+   "source": "/E/GANESHA",
+   "destination": "/en/ganesha",
+   "permanent": false
+  },
+  {
+   "source": "/E/LAKSHMI",
+   "destination": "/en/lakshmi",
+   "permanent": false
+  },
+  {
+   "source": "/E/SHIVA",
+   "destination": "/en/shiva",
+   "permanent": false
+  },
+  {
+   "source": "/E/HANUMAN",
+   "destination": "/en/hanuman",
+   "permanent": false
+  },
+  {
+   "source": "/E/KRISHNA",
+   "destination": "/en/krishna",
+   "permanent": false
+  },
+  {
+   "source": "/E/DURGA",
+   "destination": "/en/durga",
+   "permanent": false
+  },
+  {
+   "source": "/E/KALI",
+   "destination": "/en/kali",
+   "permanent": false
+  },
+  {
+   "source": "/E/APP",
+   "destination": "https://dharma-japa-free.dharmaeterno.com/",
+   "permanent": false
   }
  ],
  "rewrites": [
